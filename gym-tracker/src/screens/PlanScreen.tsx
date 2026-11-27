@@ -5,6 +5,7 @@ import MonthReview from "../components/MonthReview";
 import { buildPicks, dayLabel, daysAgoKey, daysLabel, monthKey, partsOnDay, shiftMonth, todayKey } from "../logic";
 import { PARTS } from "../seed";
 import type { Part } from "../types";
+import { getTheme, setTheme, type Theme } from "../theme";
 
 // Opening screen: choose today's body parts, see what you trained recently.
 export default function PlanScreen() {
@@ -12,6 +13,7 @@ export default function PlanScreen() {
   const { data, plan } = app;
   const [chosen, setChosen] = useState<Part[]>(plan.chosen);
   const [err, setErr] = useState("");
+  const [theme, setThemeState] = useState<Theme>(getTheme);
 
   // The review appears once at the start of a month, for the month before.
   const thisMonth = monthKey(todayKey());
@@ -108,6 +110,21 @@ export default function PlanScreen() {
         <button className="skip" onClick={() => app.go({ name: "backup" })}>
           Backup and restore
         </button>
+      </div>
+      <div className="theme-row">
+        <span className="muted">Theme</span>
+        {(["auto", "light", "dark"] as Theme[]).map((t) => (
+          <button
+            key={t}
+            className={theme === t ? "on" : ""}
+            onClick={() => {
+              setTheme(t);
+              setThemeState(t);
+            }}
+          >
+            {t === "auto" ? "Auto" : t === "light" ? "Light" : "Dark"}
+          </button>
+        ))}
       </div>
     </>
   );
